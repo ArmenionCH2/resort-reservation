@@ -35,7 +35,7 @@ export default function Page({
           <Card>
             <CardHeader>
               <CardTitle className="text-2xl">
-                Sorry, something went wrong.
+                Authentication issue
               </CardTitle>
             </CardHeader>
             <CardContent>

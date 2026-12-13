@@ -1,110 +1,129 @@
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
+# KnT Resort Reservation System
 
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
+Resort reservation system built on Next.js, Supabase Auth, Tailwind, and a
+Vercel-friendly deployment setup.
 
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
+## What The App Does
 
-## Features
+- public landing page and room list
+- guest sign-up and login
+- booking form with date, guest count, and room-type availability checks
+- guest dashboard with reservation history and self-service cancellation
+- admin dashboard, reservation status controls, and an operations report
+- Supabase row-level security for `customer` and `admin` roles
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Proxy
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+## Roles
 
-## Demo
+- `customer`: books rooms and manages own reservations
+- `admin`: confirms requests, checks guests in, completes stays, reads reports
 
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
+No third role is required in v1. Add `staff` later only if you need limited
+back-desk access.
 
-## Deploy to Vercel
+## Reservation Model
 
-Vercel deployment will guide you through creating a Supabase account and project.
+- inventory is based on `room_types` with a `quantity` per type
+- a reservation overlaps a date range when `check_in < requested_check_out` and
+  `check_out > requested_check_in`
+- pending, confirmed, and checked-in reservations hold inventory
+- payment is a placeholder (`pay-at-resort`); no gateway is connected
 
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
+Status flow: `pending -> confirmed -> checked_in -> completed`, and
+`pending`/`confirmed -> cancelled`.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
+## BI In Scope
 
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
+- dashboards and KPI scorecards
+- occupancy, ADR, and revenue reports
+- a six-month booking roll-up
+- revenue by room type
 
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
+## BI Deferred
 
-## Clone and run locally
+- enterprise data warehouse, data marts
+- OLAP cubes, snowflake and galaxy schemas
+- data mining, machine learning, big data
+- self-service BI
 
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
+See `bi-scope.md` for the full list of kept and crossed-out concepts.
 
-2. Create a Next.js app using the Supabase Starter template npx command
+## Important Files
 
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
-   ```
+- `app/page.tsx`: public landing page
+- `app/rooms/page.tsx`: public room list
+- `app/reserve/page.tsx`: booking form page
+- `app/actions/reservations.ts`: server actions for booking, status changes,
+  and cancellation
+- `app/protected/page.tsx`: role-based dashboard
+- `app/protected/reservations/page.tsx`: admin reservation queue
+- `app/protected/reports/page.tsx`: admin KPIs and reports
+- `components/reservation-form.tsx`: booking form
+- `lib/resort.ts`: reservation types, status flow, formatting helpers
+- `supabase-schema.sql`: schema, policies, seed room types, and profile emails
+- `lib/email.ts`: Resend sender and email templates
+- `bi-scope.md`: kept vs crossed-out BI concepts
 
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
+## Local Setup
 
-   ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
-
-3. Use `cd` to change into the app's directory
-
-   ```bash
-   cd with-supabase-app
-   ```
-
-4. Rename `.env.example` to `.env.local` and update the following:
+1. Create `.env.local` from `.env.example`
+2. Add:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
+NEXT_PUBLIC_SUPABASE_URL=your-project-url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
 
-> [!NOTE]
-> This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
-> Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
-> See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
+3. In Supabase, run `supabase-schema.sql` in the SQL editor
+4. Start the app:
 
-Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+```bash
+npm install
+npm run dev
+```
 
-5. You can now run the Next.js local development server:
+## Reservation Emails (Optional)
 
-   ```bash
-   npm run dev
-   ```
+The app sends a confirmation email when a guest books and a notice when an
+admin confirms, checks in, completes, or cancels a stay. It uses
+[Resend](https://resend.com) through a plain REST call, so there is no extra
+package.
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+1. Create a Resend account and an API key.
+2. Add both values to `.env.local`:
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+```env
+RESEND_API_KEY=re_your_key
+RESERVATION_FROM_EMAIL=KnT Resort <onboarding@resend.dev>
+```
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+3. For real guests, verify your domain in Resend and use an address on that
+domain in `RESERVATION_FROM_EMAIL`.
 
-## Feedback and issues
+Without `RESEND_API_KEY`, the booking still works and the email is skipped.
 
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
+## Admin Setup
 
-## More Supabase examples
+New sign-ups are created as `customer`. To create an admin, sign up once, then
+run this in the Supabase SQL editor with your email:
 
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+```sql
+update public.profiles
+set role = 'admin'
+where id = (select id from auth.users where email = 'you@example.com');
+```
+
+## Deploy
+
+Push to GitHub, import the repo in Vercel, and add both `NEXT_PUBLIC_*`
+variables in the Vercel project settings.
+
+## Agent Skills
+
+These skills were installed for this project:
+
+- `grill-me-cursor`: batched plan stress-testing
+- `frontend-design`: visual direction and UI quality
+- `supabase`: Postgres, auth, and RLS guidance
+
+They are account skills, so they apply to every chat with this account. Ask for
+"grill me" to use the first one.
