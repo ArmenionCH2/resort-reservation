@@ -49,7 +49,6 @@ export function SignUpForm({
           data: {
             full_name: fullName,
             phone,
-            role: "customer",
           },
           emailRedirectTo: `${window.location.origin}/protected`,
         },

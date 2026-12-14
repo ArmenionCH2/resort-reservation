@@ -7,6 +7,13 @@ export type ReservationStatus =
   | "completed"
   | "cancelled";
 
+export type PaymentStatus =
+  | "not_required"
+  | "pending"
+  | "paid"
+  | "failed"
+  | "refunded";
+
 export const RESERVATION_STATUSES: ReservationStatus[] = [
   "pending",
   "confirmed",
@@ -20,6 +27,13 @@ export const ACTIVE_RESERVATION_STATUSES: ReservationStatus[] = [
   "pending",
   "confirmed",
   "checked_in",
+];
+
+/** Statuses counted toward recognized resort revenue. */
+export const REVENUE_RESERVATION_STATUSES: ReservationStatus[] = [
+  "confirmed",
+  "checked_in",
+  "completed",
 ];
 
 /** Allowed status changes per current status. Empty means final. */
@@ -57,6 +71,32 @@ export const STATUS_META: Record<
   },
 };
 
+export const PAYMENT_STATUS_META: Record<
+  PaymentStatus,
+  { label: string; className: string }
+> = {
+  not_required: {
+    label: "Not required",
+    className: "bg-secondary text-secondary-foreground",
+  },
+  pending: {
+    label: "Pay at resort",
+    className: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  },
+  paid: {
+    label: "Paid",
+    className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  },
+  failed: {
+    label: "Failed",
+    className: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+  },
+  refunded: {
+    label: "Refunded / void",
+    className: "bg-secondary text-muted-foreground",
+  },
+};
+
 export const currency = new Intl.NumberFormat("en-PH", {
   style: "currency",
   currency: "PHP",
@@ -69,6 +109,13 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
+const dateTimeFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
 const monthFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "numeric",
@@ -78,6 +125,11 @@ const monthFormatter = new Intl.DateTimeFormat("en-US", {
 export function formatDate(value: string) {
   const parsed = parseISODate(value);
   return parsed ? dateFormatter.format(parsed) : value;
+}
+
+export function formatDateTime(value: string) {
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? value : dateTimeFormatter.format(parsed);
 }
 
 export function formatStay(checkIn: string, checkOut: string) {
@@ -114,9 +166,27 @@ export function todayISO() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
+export function addDaysISO(baseISO: string, days: number) {
+  const parsed = parseISODate(baseISO);
+  if (!parsed) return "";
+  const utc = new Date(
+    Date.UTC(parsed.getFullYear(), parsed.getMonth(), parsed.getDate() + days),
+  );
+  return utc.toISOString().slice(0, 10);
+}
+
 export function getStatusMeta(status: string) {
   return (
     STATUS_META[status as ReservationStatus] ?? {
+      label: status,
+      className: "bg-secondary text-secondary-foreground",
+    }
+  );
+}
+
+export function getPaymentStatusMeta(status: string) {
+  return (
+    PAYMENT_STATUS_META[status as PaymentStatus] ?? {
       label: status,
       className: "bg-secondary text-secondary-foreground",
     }

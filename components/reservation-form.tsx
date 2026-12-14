@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 import {
@@ -10,13 +11,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { currency, nightsBetween, todayISO } from "@/lib/resort";
+import { addDaysISO, currency, nightsBetween, todayISO } from "@/lib/resort";
 
 const initialState: ReservationFormState = { status: "idle", message: "" };
 
 export type RoomTypeOption = {
   id: string;
   name: string;
+  image_url: string | null;
   base_price: number;
   base_capacity: number;
   max_capacity: number;
@@ -27,24 +29,42 @@ export function ReservationForm({
   rooms,
   defaultRoomId,
   defaultCheckIn,
+  defaultCheckOut,
+  defaultGuests,
 }: {
   rooms: RoomTypeOption[];
   defaultRoomId?: string;
   defaultCheckIn?: string;
+  defaultCheckOut?: string;
+  defaultGuests?: number;
 }) {
   const [state, formAction, isPending] = useActionState(
     createReservation,
     initialState,
   );
 
-  const [roomTypeId, setRoomTypeId] = useState(
+  const today = todayISO();
+  const initialRoomId =
     defaultRoomId && rooms.some((room) => room.id === defaultRoomId)
       ? defaultRoomId
-      : (rooms[0]?.id ?? ""),
+      : (rooms[0]?.id ?? "");
+  const initialRoom =
+    rooms.find((item) => item.id === initialRoomId) ?? rooms[0];
+  const safeDefaultCheckIn =
+    defaultCheckIn && defaultCheckIn >= today ? defaultCheckIn : today;
+  const safeDefaultCheckOut =
+    defaultCheckOut && defaultCheckOut > safeDefaultCheckIn
+      ? defaultCheckOut
+      : addDaysISO(safeDefaultCheckIn, 1);
+
+  const [roomTypeId, setRoomTypeId] = useState(initialRoomId);
+  const [checkIn, setCheckIn] = useState(safeDefaultCheckIn);
+  const [checkOut, setCheckOut] = useState(safeDefaultCheckOut);
+  const [guestCount, setGuestCount] = useState(
+    defaultGuests && initialRoom
+      ? Math.min(Math.max(defaultGuests, 1), initialRoom.max_capacity)
+      : 1,
   );
-  const [checkIn, setCheckIn] = useState(defaultCheckIn || todayISO());
-  const [checkOut, setCheckOut] = useState("");
-  const [guestCount, setGuestCount] = useState(1);
 
   const room = rooms.find((item) => item.id === roomTypeId) ?? rooms[0];
   const nights = nightsBetween(checkIn, checkOut);
@@ -94,7 +114,14 @@ export function ReservationForm({
           id="room_type_id"
           name="room_type_id"
           value={roomTypeId}
-          onChange={(event) => setRoomTypeId(event.target.value)}
+          onChange={(event) => {
+            const nextId = event.target.value;
+            setRoomTypeId(nextId);
+            const nextRoom = rooms.find((item) => item.id === nextId);
+            if (nextRoom && guestCount > nextRoom.max_capacity) {
+              setGuestCount(nextRoom.max_capacity);
+            }
+          }}
           className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           required
         >
@@ -105,11 +132,22 @@ export function ReservationForm({
           ))}
         </select>
         {room ? (
-          <p className="text-xs text-muted-foreground">
-            Fits {room.base_capacity}-{room.max_capacity} guests.{" "}
-            {room.quantity} {room.quantity === 1 ? "unit" : "units"} of this room
-            type.
-          </p>
+          <div className="space-y-2">
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border/60 bg-secondary">
+              <Image
+                src={room.image_url || "/images/hero.png"}
+                alt={room.name}
+                fill
+                sizes="(max-width: 768px) 100vw, 540px"
+                className="object-cover"
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Fits {room.base_capacity}-{room.max_capacity} guests ·{" "}
+              {room.quantity} unit{room.quantity === 1 ? "" : "s"} in inventory ·
+              Breakfast included.
+            </p>
+          </div>
         ) : null}
       </div>
 
@@ -121,12 +159,13 @@ export function ReservationForm({
             name="check_in"
             type="date"
             required
-            min={todayISO()}
+            min={today}
             value={checkIn}
             onChange={(event) => {
-              setCheckIn(event.target.value);
-              if (checkOut && checkOut <= event.target.value) {
-                setCheckOut("");
+              const nextCheckIn = event.target.value;
+              setCheckIn(nextCheckIn);
+              if (checkOut && checkOut <= nextCheckIn) {
+                setCheckOut(addDaysISO(nextCheckIn, 1));
               }
             }}
           />
@@ -138,7 +177,7 @@ export function ReservationForm({
             name="check_out"
             type="date"
             required
-            min={checkIn || todayISO()}
+            min={checkIn ? addDaysISO(checkIn, 1) : today}
             value={checkOut}
             onChange={(event) => setCheckOut(event.target.value)}
           />
@@ -173,11 +212,13 @@ export function ReservationForm({
 
       <div className="flex items-center justify-between rounded-xl bg-secondary p-4">
         <div className="text-sm">
-          <p className="text-muted-foreground">
-            {nights > 0 ? `${nights} night${nights === 1 ? "" : "s"}` : "Select your dates"}
+          <p className="font-medium">
+            {nights > 0 && room
+              ? `${currency.format(Number(room.base_price))} × ${nights} night${nights === 1 ? "" : "s"}`
+              : "Select your dates"}
           </p>
           <p className="text-xs text-muted-foreground">
-            Payment is settled at the resort.
+            Payment is settled at the resort on check-in.
           </p>
         </div>
         <p className="text-xl font-semibold">

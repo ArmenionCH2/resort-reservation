@@ -26,13 +26,19 @@ export async function getSession() {
 export async function getCurrentProfile() {
   const { supabase, user } = await getSession();
 
-  if (!user) {
-    return { supabase, user: null, role: null, fullName: null };
+  if (!user || !supabase) {
+    return {
+      supabase,
+      user: null,
+      role: null,
+      fullName: null,
+      phone: null,
+    };
   }
 
   const { data } = await supabase
     .from("profiles")
-    .select("full_name, role")
+    .select("full_name, phone, role")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -41,5 +47,6 @@ export async function getCurrentProfile() {
     user,
     role: (data?.role as Role | undefined) ?? "customer",
     fullName: (data?.full_name as string | null) ?? null,
+    phone: (data?.phone as string | null) ?? null,
   };
 }

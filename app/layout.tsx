@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Fraunces, Geist } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
 
@@ -11,11 +11,17 @@ export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
   title: "KnT Resort Reservation System",
   description:
-    "Online resort reservation system with customer booking flows and an admin operations dashboard.",
+    "Rooms on a quiet stretch of coast, with online reservations and a front-desk dashboard for the KnT Resort team.",
 };
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
+  display: "swap",
+  subsets: ["latin"],
+});
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   display: "swap",
   subsets: ["latin"],
 });
@@ -27,7 +33,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.className} antialiased`}>
+      <body
+        className={`${geistSans.className} ${fraunces.variable} antialiased`}
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
