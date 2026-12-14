@@ -159,8 +159,8 @@ export default async function RoomsPage({
           <Card className="mt-10 border-border/60">
             <CardContent className="p-6 text-sm text-muted-foreground">
               {error
-                ? "The room list could not be loaded. Please try again later or call the front desk at +63 32 555 0148."
-                : "No rooms are open for booking right now. Please call the front desk at +63 32 555 0148."}
+                ? "The room list could not be loaded. Please try again later."
+                : "No rooms are open for booking right now."}
             </CardContent>
           </Card>
         ) : (
@@ -280,8 +280,8 @@ export default async function RoomsPage({
         <Card className="mt-10 border-border/60">
           <CardContent className="flex flex-col gap-3 p-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
             <p>
-              Check-in is from 2:00 PM and check-out is until 12:00 NN. Call the
-              front desk at +63 32 555 0148 for late arrivals.
+              Check-in is from 2:00 PM and check-out is until 12:00 NN. Add any
+              late-arrival notes under special requests when booking.
             </p>
             <Button asChild variant="outline">
               <Link href="/protected">View my bookings</Link>

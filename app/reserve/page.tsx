@@ -100,8 +100,7 @@ export default async function ReservePage({
               />
             ) : (
               <div className="text-sm text-muted-foreground">
-                No rooms are open for booking right now. Please call the front
-                desk at +63 32 555 0148.
+                No rooms are open for booking right now. Please check back later.
               </div>
             )}
           </div>

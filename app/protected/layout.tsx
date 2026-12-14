@@ -71,7 +71,7 @@ export default async function ProtectedLayout({
 
         <footer className="border-t border-border/60 py-6">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-5 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
-            <p>KnT Resort, Talisay, Cebu</p>
+            <p>KnT Resort</p>
             <p>
               {user?.email ?? "Guest"} · {isAdmin ? "Admin" : "Customer"}
             </p>

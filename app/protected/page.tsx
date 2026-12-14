@@ -323,8 +323,8 @@ export default async function ProtectedPage({
       <Card className="border-border/60">
         <CardContent className="flex flex-col gap-3 p-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p>
-            Check-in is from 2:00 PM and check-out is until 12:00 NN. Call the
-            front desk at +63 32 555 0148 for late arrivals.
+            Check-in is from 2:00 PM and check-out is until 12:00 NN. You can
+            manage or cancel eligible reservations directly from this dashboard.
           </p>
           <Button asChild variant="outline">
             <Link href="/rooms">View rooms</Link>

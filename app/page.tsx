@@ -8,7 +8,6 @@ import {
   Clock,
   Coffee,
   MapPin,
-  Phone,
   Plane,
   Waves,
   Wifi,
@@ -53,9 +52,6 @@ export default async function Home() {
               <a href="#amenities" className="hover:text-foreground">
                 Amenities
               </a>
-              <a href="#contact" className="hover:text-foreground">
-                Contact
-              </a>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -80,7 +76,7 @@ export default async function Home() {
         <div className="relative mx-auto w-full max-w-6xl px-5 py-24 text-white md:py-36">
           <div className="max-w-2xl">
             <p className="text-xs font-medium uppercase tracking-[0.3em] text-white/70">
-              Talisay, Cebu
+              KnT Resort
             </p>
             <h1 className="font-display mt-4 text-4xl font-semibold leading-tight tracking-tight md:text-6xl">
               A quiet stretch of coast, kept simple.
@@ -151,7 +147,7 @@ export default async function Home() {
               </div>
             </form>
           </div>
-          <dl className="mt-16 grid max-w-2xl grid-cols-2 gap-6 border-t border-white/20 pt-6 text-sm text-white/80 md:grid-cols-3">
+          <dl className="mt-16 grid max-w-md grid-cols-2 gap-6 border-t border-white/20 pt-6 text-sm text-white/80">
             <div className="flex items-start gap-3">
               <Clock className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
@@ -164,13 +160,6 @@ export default async function Home() {
               <div>
                 <dt className="text-white">Check-out</dt>
                 <dd>Until 12:00 NN</dd>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <Phone className="mt-0.5 h-4 w-4 shrink-0" />
-              <div>
-                <dt className="text-white">Front desk</dt>
-                <dd>+63 32 555 0148</dd>
               </div>
             </div>
           </dl>
@@ -195,8 +184,8 @@ export default async function Home() {
 
         {rooms.length === 0 ? (
           <p className="mt-10 rounded-2xl border border-border/60 bg-card p-6 text-sm text-muted-foreground">
-            The room list is not available right now. Please call the front desk
-            at +63 32 555 0148.
+            The room list is not available right now. Please refresh the page or
+            check back shortly.
           </p>
         ) : (
           <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -271,62 +260,32 @@ export default async function Home() {
         </div>
       </section>
 
-      <section id="contact" className="mx-auto w-full max-w-6xl px-5 py-20">
-        <div className="grid gap-10 md:grid-cols-2 md:items-center">
-          <div>
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
-              Find us
-            </p>
-            <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
-              On the quiet end of the coast
-            </h2>
-            <p className="mt-4 max-w-md text-sm leading-6 text-muted-foreground">
-              Fifteen minutes from the town center, past the fishing village.
-              Look for the wooden gate and the tall palms.
-            </p>
-            <div className="mt-8 space-y-4 text-sm">
-              <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 text-primary" />
-                <p>
-                  Punta Verde Road, Barangay Talisay
-                  <br />
-                  Talisay, Cebu 6045
-                </p>
-              </div>
-              <div className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 text-primary" />
-                <p>+63 32 555 0148</p>
-              </div>
-              <div className="flex items-start gap-3">
-                <Clock className="mt-0.5 h-4 w-4 text-primary" />
-                <p>Front desk open daily, 6:00 AM to 10:00 PM</p>
-              </div>
-            </div>
-          </div>
-          <div className="rounded-3xl border border-border/60 bg-card p-8 shadow-sm">
-            <h3 className="font-display text-2xl font-semibold">
+      <section className="mx-auto w-full max-w-6xl px-5 py-20">
+        <div className="rounded-3xl border border-border/60 bg-card p-8 shadow-sm md:flex md:items-center md:justify-between md:gap-8">
+          <div className="max-w-xl">
+            <h2 className="font-display text-2xl font-semibold md:text-3xl">
               Ready to book?
-            </h3>
+            </h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               Create a guest account, choose your dates, and send a request.
               You pay at the resort on arrival, so there is nothing to settle
               online.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Button asChild>
-                <Link href="/rooms">Check availability</Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link href="/auth/sign-up">Create an account</Link>
-              </Button>
-            </div>
+          </div>
+          <div className="mt-6 flex shrink-0 flex-wrap gap-3 md:mt-0">
+            <Button asChild>
+              <Link href="/rooms">Check availability</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/auth/sign-up">Create an account</Link>
+            </Button>
           </div>
         </div>
       </section>
 
       <footer className="border-t border-border/60 py-8">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
-          <p>KnT Resort, Talisay, Cebu</p>
+          <p>KnT Resort</p>
           <div className="flex items-center gap-4">
             <Link href="/rooms" className="hover:text-foreground">
               Rooms
